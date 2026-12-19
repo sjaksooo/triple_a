@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121212" />
+  <title>TRIPLE A • Comida Rápida</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Iconos Phosphor -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#121212',
+              card: '#1E1E1E',
+              cardHover: '#262626',
+              red: '#E50914',
+              redDark: '#B80710',
+              text: '#F4F4F0',
+              muted: '#A0A0A0',
+            }
+          },
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #121212;
+      color: #F4F4F0;
+      font-family: 'Montserrat', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Ocultar scrollbar en filtros horizontales */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animaciones suaves para modales */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.8; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-brand-red selection:text-white">
+
+  <!-- Contenedor principal centrado para móvil -->
+  <div class="max-w-md mx-auto min-h-screen flex flex-col relative">
+
+    <!-- HEADER MINIMALISTA -->
+    <header class="sticky top-0 z-30 bg-brand-bg/95 backdrop-blur-md border-b border-white/5 px-4 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <!-- Logo oficial TRIPLE A -->
+          <div class="w-11 h-11 rounded-xl bg-[#1a1a1a] border border-white/10 flex items-center justify-center shadow-lg shadow-brand-red/20 shrink-0 overflow-hidden">
+            <img
+              id="headerLogoImg"
+              src="GEM_PHOTO_B8E09B6D-8002-4D37-9086-7F15B177AFC1_L0_001_recent_photo_A74F722C-4E11-4359-9E69-D8780C1122B8.jpg"
+              alt="TRIPLE A Logo"
+              onerror="handleLogoError(this)"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div>
+            <h1 class="text-xl font-black tracking-tight leading-none text-brand-text">
+              TRIPLE <span class="text-brand-red">A</span>
+            </h1>
+            <p class="text-[11px] font-medium text-brand-muted mt-0.5 tracking-wide">
+              Comida Rápida • Pedido directo
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones de acción en header -->
+        <div class="flex items-center gap-2">
+          <!-- Botón discreto de Admin / Agregar producto -->
+          <button
+            onclick="openAdminModal()"
+            title="Administrar catálogo y WhatsApp"
+            class="w-9 h-9 rounded-xl bg-brand-card border border-white/10 flex items-center justify-center text-brand-muted hover:text-brand-text hover:border-brand-red/50 transition active:scale-95"
+          >
+            <i class="ph ph-gear text-lg"></i>
+          </button>
+          <!-- Botón Carrito en header -->
+          <button
+            onclick="openCartModal()"
+            title="Ver carrito"
+            class="relative w-9 h-9 rounded-xl bg-brand-card border border-white/10 flex items-center justify-center text-brand-text hover:border-brand-red transition active:scale-95"
+          >
+            <i class="ph ph-shopping-bag text-lg"></i>
+            <span
+              id="headerCartBadge"
+              class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-red text-white text-[10px] font-bold flex items-center justify-center shadow"
+            >0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BARRA DE BÚSQUEDA EN TIEMPO REAL -->
+      <div class="mt-3.5 relative">
+        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted text-lg"></i>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Buscar hamburguesa, pizza, combo..."
+          class="w-full bg-brand-card text-brand-text placeholder-brand-muted text-sm rounded-2xl pl-10 pr-10 py-3 border border-white/5 focus:outline-none focus:border-brand-red/80 transition"
+        />
+        <button
+          id="clearSearchBtn"
+          onclick="clearSearch()"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-white p-1"
+        >
+          <i class="ph ph-x-circle text-lg"></i>
+        </button>
+      </div>
+
+      <!-- FILTROS HORIZONTALES POR CATEGORÍA -->
+      <nav id="categoryFilters" class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Se renderizan dinámicamente -->
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL: CATÁLOGO -->
+    <main class="flex-1 px-4 pt-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="sectionTitle" class="text-sm font-bold text-brand-text uppercase tracking-wider">
+          Nuestro Menú
+        </h2>
+        <span id="productCount" class="text-xs font-medium text-brand-muted">
+          0 productos
+        </span>
+      </div>
+
+      <!-- Grid / Lista de Productos -->
+      <div id="productList" class="space-y-3">
+        <!-- Se renderizan dinámicamente -->
+      </div>
+
+      <!-- Estado vacío cuando no hay coincidencias -->
+      <div id="emptyState" class="hidden py-16 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-card flex items-center justify-center mb-3 text-brand-muted">
+          <i class="ph ph-magnifying-glass text-3xl"></i>
+        </div>
+        <h3 class="font-bold text-brand-text">No encontramos ese producto</h3>
+        <p class="text-xs text-brand-muted mt-1">Prueba buscando otra palabra o cambia de categoría.</p>
+        <button
+          onclick="resetFilters()"
+          class="mt-4 px-4 py-2 rounded-xl bg-brand-red text-white text-xs font-bold hover:bg-brand-redDark transition"
+        >
+          Ver todo el menú
+        </button>
+      </div>
+    </main>
+
+    <!-- BOTÓN FLOTANTE INFERIOR DEL CARRITO -->
+    <div id="floatingCartBar" class="hidden fixed bottom-4 left-0 right-0 z-30 px-4 max-w-md mx-auto">
+      <button
+        onclick="openCartModal()"
+        class="w-full bg-brand-red hover:bg-brand-redDark text-white rounded-2xl px-4 py-3.5 shadow-xl shadow-brand-red/30 flex items-center justify-between transition active:scale-[0.98]"
+      >
+        <div class="flex items-center gap-3">
+          <span
+            id="floatingCartQty"
+            class="w-7 h-7 rounded-xl bg-black/25 flex items-center justify-center font-extrabold text-sm"
+          >0</span>
+          <span class="font-bold text-sm tracking-wide">Ver mi pedido</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="floatingCartTotal" class="font-black text-base">$0.00</span>
+          <i class="ph ph-caret-right font-bold"></i>
+        </div>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: CARRITO Y ENVÍO POR WHATSAPP
+  ========================================================== -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+    <div onclick="closeCartModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm animate-fade-in"></div>
+    <div class="relative w-full max-w-md bg-brand-card rounded-t-3xl sm:rounded-3xl border border-white/10 max-h-[90vh] flex flex-col animate-slide-up overflow-hidden">
+
+      <!-- Cabecera del Modal -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-brand-text">Tu Pedido</h3>
+          <p class="text-xs text-brand-muted">Revisa tus productos antes de enviar</p>
+        </div>
+        <button onclick="closeCartModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-brand-muted hover:text-white">
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Cuerpo desplazable del Carrito -->
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <!-- Lista de items en el carrito -->
+        <div id="cartItemsContainer" class="space-y-3">
+          <!-- Renderizado dinámico -->
+        </div>
+
+        <!-- Formulario de datos del cliente -->
+        <div id="checkoutForm" class="pt-3 border-t border-white/10 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brand-muted">Datos para el pedido</h4>
+
+          <div>
+            <label class="block text-xs font-medium text-brand-muted mb-1">Tu nombre *</label>
+            <input
+              id="customerName"
+              type="text"
+              placeholder="Ej. Carlos Pérez"
+              class="w-full bg-brand-bg text-brand-text placeholder-brand-muted/60 text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              id="modeDeliveryBtn"
+              onclick="setOrderMode('Delivery')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5"
+            >
+              <i class="ph ph-moped text-base"></i> Delivery
+            </button>
+            <button
+              type="button"
+              id="modePickupBtn"
+              onclick="setOrderMode('Retiro en local')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5"
+            >
+              <i class="ph ph-storefront text-base"></i> Retiro
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-brand-muted mb-1">Dirección o referencia</label>
+            <input
+              id="customerAddress"
+              type="text"
+              placeholder="Ej. Av. Bolívar, frente a la plaza..."
+              class="w-full bg-brand-bg text-brand-text placeholder-brand-muted/60 text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-brand-muted mb-1">Nota adicional (opcional)</label>
+            <textarea
+              id="customerNote"
+              rows="2"
+              placeholder="Ej. Sin cebolla, salsa extra, pago por Pago Móvil..."
+              class="w-full bg-brand-bg text-brand-text placeholder-brand-muted/60 text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red resize-none"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer del Modal: Total y botón WhatsApp -->
+      <div class="px-5 py-4 bg-brand-bg border-t border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-brand-muted">Total a pagar</span>
+          <span id="cartModalTotal" class="text-xl font-black text-brand-text">$0.00</span>
+        </div>
+
+        <button
+          onclick="sendOrderViaWhatsApp()"
+          class="w-full bg-brand-red hover:bg-brand-redDark text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-brand-red/25 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+        >
+          <i class="ph ph-whatsapp-logo text-xl"></i>
+          Enviar pedido por WhatsApp
+        </button>
+
+        <button
+          onclick="clearCart()"
+          class="w-full text-xs font-semibold text-brand-muted hover:text-brand-red transition py-1"
+        >
+          Vaciar carrito
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: PANEL DE ADMINISTRACIÓN LOCAL (DUEÑO)
+  ========================================================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+    <div onclick="closeAdminModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm animate-fade-in"></div>
+    <div class="relative w-full max-w-md bg-brand-card rounded-t-3xl sm:rounded-3xl border border-white/10 max-h-[92vh] flex flex-col animate-slide-up overflow-hidden">
+
+      <!-- Cabecera -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-brand-text">Panel TRIPLE A</h3>
+          <p class="text-xs text-brand-muted">Todo se guarda en tu celular</p>
+        </div>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-brand-muted hover:text-white">
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Cuerpo -->
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+
+        <!-- Configuración de Logo Oficial -->
+        <div class="bg-brand-bg rounded-2xl p-4 border border-white/5 space-y-3">
+          <div class="flex items-center gap-2 text-brand-text">
+            <i class="ph ph-image text-brand-red text-lg"></i>
+            <h4 class="text-xs font-bold uppercase tracking-wider">Logo de la marca</h4>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-[#1a1a1a] border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
+              <img
+                id="adminLogoPreview"
+                src="GEM_PHOTO_B8E09B6D-8002-4D37-9086-7F15B177AFC1_L0_001_recent_photo_A74F722C-4E11-4359-9E69-D8780C1122B8.jpg"
+                alt="Vista previa logo TRIPLE A"
+                onerror="handleLogoError(this)"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="flex-1 space-y-2">
+              <input
+                id="logoFileInput"
+                type="file"
+                accept="image/*"
+                onchange="handleLogoUpload(event)"
+                class="hidden"
+              />
+              <button
+                type="button"
+                onclick="document.getElementById('logoFileInput').click()"
+                class="w-full py-2 px-3 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+              >
+                <i class="ph ph-upload-simple text-sm"></i> Subir logo desde celular
+              </button>
+              <button
+                type="button"
+                onclick="resetLogoToDefault()"
+                class="w-full py-1.5 px-3 rounded-xl bg-brand-card border border-white/10 text-brand-muted hover:text-brand-text text-[11px] font-semibold transition"
+              >
+                Restaurar logo original
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuración de WhatsApp -->
+        <div class="bg-brand-bg rounded-2xl p-4 border border-white/5 space-y-2.5">
+          <div class="flex items-center gap-2 text-brand-text">
+            <i class="ph ph-whatsapp-logo text-brand-red text-lg"></i>
+            <h4 class="text-xs font-bold uppercase tracking-wider">Número de WhatsApp</h4>
+          </div>
+          <p class="text-[11px] text-brand-muted">Incluye código de país sin "+" ni espacios (Ej: 584121234567).</p>
+          <div class="flex gap-2">
+            <input
+              id="adminWhatsappInput"
+              type="tel"
+              placeholder="584120000000"
+              class="flex-1 bg-brand-card text-brand-text text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red"
+            />
+            <button
+              onclick="saveWhatsAppNumber()"
+              class="px-4 py-2.5 rounded-xl bg-brand-red text-white text-xs font-bold hover:bg-brand-redDark transition shrink-0"
+            >
+              Guardar
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario para Agregar Nuevo Producto -->
+        <div class="bg-brand-bg rounded-2xl p-4 border border-white/5 space-y-3">
+          <div class="flex items-center gap-2 text-brand-text">
+            <i class="ph ph-plus-circle text-brand-red text-lg"></i>
+            <h4 class="text-xs font-bold uppercase tracking-wider">Agregar nuevo producto</h4>
+          </div>
+
+          <input
+            id="newProdName"
+            type="text"
+            placeholder="Nombre (ej. Perro Caliente Especial)"
+            class="w-full bg-brand-card text-brand-text text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red"
+          />
+
+          <textarea
+            id="newProdDesc"
+            rows="2"
+            placeholder="Descripción (ingredientes, tamaño...)"
+            class="w-full bg-brand-card text-brand-text text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red resize-none"
+          ></textarea>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <select
+              id="newProdCategory"
+              class="bg-brand-card text-brand-text text-sm rounded-xl px-3 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red"
+            >
+              <option value="Hamburguesas">Hamburguesas</option>
+              <option value="Pizzas">Pizzas</option>
+              <option value="Asados">Asados</option>
+              <option value="Combos">Combos</option>
+              <option value="Bebidas">Bebidas</option>
+            </select>
+
+            <input
+              id="newProdPrice"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="Precio ($)"
+              class="bg-brand-card text-brand-text text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red"
+            />
+          </div>
+
+          <input
+            id="newProdImage"
+            type="url"
+            placeholder="URL de foto (opcional)"
+            class="w-full bg-brand-card text-brand-text text-sm rounded-xl px-3.5 py-2.5 border border-white/10 focus:outline-none focus:border-brand-red"
+          />
+
+          <button
+            onclick="addNewProduct()"
+            class="w-full py-2.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs font-extrabold tracking-wide transition"
+          >
+            + Guardar en el catálogo
+          </button>
+        </div>
+
+        <!-- Lista rápida para eliminar productos -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-brand-muted">Productos guardados</h4>
+            <button onclick="restoreDefaultCatalog()" class="text-[11px] font-semibold text-brand-red hover:underline">
+              Restaurar iniciales
+            </button>
+          </div>
+          <div id="adminProductList" class="space-y-2">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST (Sin usar alert()) -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-brand-text text-brand-bg px-4 py-2.5 rounded-full shadow-2xl text-xs font-bold flex items-center gap-2 whitespace-nowrap animate-fade-in">
+    <i id="toastIcon" class="ph ph-check-circle text-brand-red text-base"></i>
+    <span id="toastMessage">Acción realizada</span>
+  </div>
+
+  <!-- LÓGICA DE LA APLICACIÓN -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. CONFIGURACIÓN INICIAL Y CATÁLOGO BASE
+    // ---------------------------------------------------------
+    const STORAGE_KEYS = {
+      PRODUCTS: 'triple_a_products_v1',
+      CART: 'triple_a_cart_v1',
+      WHATSAPP: 'triple_a_whatsapp_v1',
+      LOGO: 'triple_a_logo_v1'
+    };
+
+    const DEFAULT_LOGO_FILE = 'GEM_PHOTO_B8E09B6D-8002-4D37-9086-7F15B177AFC1_L0_001_recent_photo_A74F722C-4E11-4359-9E69-D8780C1122B8.jpg';
+
+    // Respaldo SVG idéntico en alta resolución al logo oficial TRIPLE A
+    const FALLBACK_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360">
+        <rect width="400" height="360" fill="#181818"/>
+        <polygon points="215,35 355,275 75,275" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="miter"/>
+        <polygon points="215,82 315,252 115,252" fill="none" stroke="#E50914" stroke-width="12" stroke-linejoin="miter"/>
+        <path d="M215,120 L272,225 L246,225 L234,200 L196,200 L184,225 L158,225 Z M215,158 L205,180 L225,180 Z" fill="#FFFFFF"/>
+        <text x="95" y="185" fill="#FFFFFF" font-family="Montserrat, Arial, sans-serif" font-size="28" font-weight="800" letter-spacing="6" transform="rotate(-60 95 185)" text-anchor="middle">TRIPLE A</text>
+        <text x="200" y="318" fill="#FFFFFF" font-family="Montserrat, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="10" text-anchor="middle">COMIDA RAPIDA</text>
+      </svg>
+    `);
+
+    const CATEGORIES = ['Todos', 'Hamburguesas', 'Pizzas', 'Asados', 'Combos', 'Bebidas'];
+
+    const DEFAULT_WHATSAPP = '584120000000';
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 1,
+        name: 'Hamburguesa Doble Crispy',
+        category: 'Hamburguesas',
+        price: 7.50,
+        description: 'Carne o pollo crispy, doble queso cheddar, tocineta ahumada y salsas de la casa.',
+        emoji: '🍔',
+        badge: 'Más pedida',
+        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 2,
+        name: 'Hamburguesa Triple A Especial',
+        category: 'Hamburguesas',
+        price: 9.50,
+        description: 'Triple carne a la plancha, doble cheddar, aros de cebolla crujientes y salsa especial.',
+        emoji: '🔥',
+        badge: 'Especial',
+        image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 3,
+        name: 'Pizza Pepperoni Familiar',
+        category: 'Pizzas',
+        price: 12.00,
+        description: 'Masa artesanal, salsa de tomate de la casa, abundante mozzarella y pepperoni.',
+        emoji: '🍕',
+        badge: 'Familiar',
+        image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 4,
+        name: 'Pizza 4 Quesos Mediana',
+        category: 'Pizzas',
+        price: 9.00,
+        description: 'Mezcla cremosa de mozzarella, parmesano, queso azul y pecorino sobre masa crocante.',
+        emoji: '🧀',
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 5,
+        name: 'Asado / Parrilla Mixta Personal',
+        category: 'Asados',
+        price: 11.00,
+        description: 'Carne, pollo y chorizo al grill acompañados de yuca o papas fritas y ensalada.',
+        emoji: '🥩',
+        badge: 'Al Grill',
+        image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 6,
+        name: 'Combo Crispy + Papas + Refresco',
+        category: 'Combos',
+        price: 9.00,
+        description: 'Hamburguesa Doble Crispy, ración de papas fritas crujientes y refresco frío.',
+        emoji: '🍟',
+        badge: 'Ahorro',
+        image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 7,
+        name: 'Papas Fritas con Cheddar y Tocineta',
+        category: 'Combos',
+        price: 4.50,
+        description: 'Papas doradas bañadas en salsa cheddar caliente y trocitos de tocineta crocante.',
+        emoji: '🥓',
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1585109649139-366815a0d713?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 8,
+        name: 'Refresco 1.5L',
+        category: 'Bebidas',
+        price: 2.50,
+        description: 'Bien frío para compartir con tu pedido (Coca-Cola, Chinotto o Frescolita).',
+        emoji: '🥤',
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80'
+      }
+    ];
+
+    // Estado de la app
+    let products = [];
+    let cart = [];
+    let whatsappNumber = DEFAULT_WHATSAPP;
+    let currentLogo = DEFAULT_LOGO_FILE;
+    let activeCategory = 'Todos';
+    let searchQuery = '';
+    let orderMode = 'Delivery';
+    let toastTimer = null;
+
+    // ---------------------------------------------------------
+    // 2. PERSISTENCIA LOCAL (localStorage)
+    // ---------------------------------------------------------
+    function loadState() {
+      try {
+        const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
+
+        const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+        cart = savedCart ? JSON.parse(savedCart) : [];
+
+        const savedPhone = localStorage.getItem(STORAGE_KEYS.WHATSAPP);
+        whatsappNumber = savedPhone ? savedPhone : DEFAULT_WHATSAPP;
+
+        const savedLogo = localStorage.getItem(STORAGE_KEYS.LOGO);
+        currentLogo = savedLogo ? savedLogo : DEFAULT_LOGO_FILE;
+      } catch (err) {
+        products = [...DEFAULT_PRODUCTS];
+        cart = [];
+        whatsappNumber = DEFAULT_WHATSAPP;
+        currentLogo = DEFAULT_LOGO_FILE;
+      }
+    }
+
+    function applyLogo(src) {
+      const headerImg = document.getElementById('headerLogoImg');
+      const adminImg = document.getElementById('adminLogoPreview');
+      if (headerImg) headerImg.src = src;
+      if (adminImg) adminImg.src = src;
+    }
+
+    function handleLogoError(imgEl) {
+      if (imgEl.dataset.fallbackApplied === 'true') return;
+      imgEl.dataset.fallbackApplied = 'true';
+      imgEl.src = FALLBACK_LOGO_SVG;
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64 = e.target.result;
+        try {
+          localStorage.setItem(STORAGE_KEYS.LOGO, base64);
+          currentLogo = base64;
+          const headerImg = document.getElementById('headerLogoImg');
+          const adminImg = document.getElementById('adminLogoPreview');
+          if (headerImg) headerImg.dataset.fallbackApplied = 'false';
+          if (adminImg) adminImg.dataset.fallbackApplied = 'false';
+          applyLogo(base64);
+          showToast('Logo actualizado correctamente');
+        } catch (err) {
+          showToast('Imagen muy pesada para guardar');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogoToDefault() {
+      localStorage.removeItem(STORAGE_KEYS.LOGO);
+      currentLogo = DEFAULT_LOGO_FILE;
+      const headerImg = document.getElementById('headerLogoImg');
+      const adminImg = document.getElementById('adminLogoPreview');
+      if (headerImg) headerImg.dataset.fallbackApplied = 'false';
+      if (adminImg) adminImg.dataset.fallbackApplied = 'false';
+      applyLogo(DEFAULT_LOGO_FILE);
+      showToast('Logo original restaurado');
+    }
+
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    }
+
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+    }
+
+    // ---------------------------------------------------------
+    // 3. RENDERIZADO DE UI (FILTROS Y CATÁLOGO)
+    // ---------------------------------------------------------
+    function renderCategories() {
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition active:scale-95 ${
+              isActive
+                ? 'bg-brand-red text-white shadow-md shadow-brand-red/25'
+                : 'bg-brand-card text-brand-muted border border-white/5 hover:text-brand-text'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.getElementById('sectionTitle').textContent = cat === 'Todos' ? 'Nuestro Menú' : cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function getFilteredProducts() {
+      const q = searchQuery.trim().toLowerCase();
+      return products.filter(p => {
+        const matchCat = activeCategory === 'Todos' || p.category === activeCategory;
+        const matchText = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+    }
+
+    function getItemQtyInCart(productId) {
+      const found = cart.find(item => item.id === productId);
+      return found ? found.qty : 0;
+    }
+
+    function renderProducts() {
+      const filtered = getFilteredProducts();
+      const listEl = document.getElementById('productList');
+      const emptyEl = document.getElementById('emptyState');
+      const countEl = document.getElementById('productCount');
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'producto' : 'productos'}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = filtered.map(p => {
+        const qty = getItemQtyInCart(p.id);
+        const fallbackEmoji = p.emoji || '🍔';
+        const imgMarkup = p.image
+          ? `<img src="${p.image}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover" />
+             <div style="display:none" class="w-full h-full items-center justify-center text-3xl bg-brand-bg">${fallbackEmoji}</div>`
+          : `<div class="w-full h-full flex items-center justify-center text-3xl bg-brand-bg">${fallbackEmoji}</div>`;
+
+        return `
+          <article class="bg-brand-card rounded-2xl p-3 border border-white/5 flex gap-3 hover:border-white/10 transition">
+            <!-- Imagen -->
+            <div class="w-24 h-24 rounded-xl overflow-hidden shrink-0 bg-brand-bg relative">
+              ${imgMarkup}
+              ${p.badge ? `<span class="absolute top-1.5 left-1.5 bg-brand-red text-white text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md shadow">${p.badge}</span>` : ''}
+            </div>
+
+            <!-- Info -->
+            <div class="flex-1 flex flex-col justify-between min-w-0">
+              <div>
+                <h3 class="text-sm font-bold text-brand-text leading-tight line-clamp-2">${p.name}</h3>
+                <p class="text-[11px] text-brand-muted mt-1 leading-snug line-clamp-2">${p.description}</p>
+              </div>
+
+              <div class="flex items-center justify-between mt-2.5">
+                <span class="text-base font-black text-brand-red">$${Number(p.price).toFixed(2)}</span>
+
+                ${qty === 0 ? `
+                  <button
+                    onclick="addToCart(${p.id})"
+                    class="px-3.5 py-1.5 rounded-xl bg-brand-red hover:bg-brand-redDark text-white text-xs font-extrabold transition active:scale-95 flex items-center gap-1"
+                  >
+                    <i class="ph ph-plus font-bold"></i> Agregar
+                  </button>
+                ` : `
+                  <div class="flex items-center gap-2 bg-brand-bg rounded-xl p-1 border border-brand-red/40">
+                    <button
+                      onclick="updateCartQty(${p.id}, -1)"
+                      class="w-6 h-6 rounded-lg bg-brand-card text-brand-text flex items-center justify-center hover:bg-brand-red transition active:scale-90"
+                    >
+                      <i class="ph ph-minus text-xs font-bold"></i>
+                    </button>
+                    <span class="text-xs font-extrabold text-brand-text min-w-[16px] text-center">${qty}</span>
+                    <button
+                      onclick="updateCartQty(${p.id}, 1)"
+                      class="w-6 h-6 rounded-lg bg-brand-red text-white flex items-center justify-center hover:bg-brand-redDark transition active:scale-90"
+                    >
+                      <i class="ph ph-plus text-xs font-bold"></i>
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 4. LÓGICA DEL CARRITO
+    // ---------------------------------------------------------
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: Number(product.price),
+          qty: 1
+        });
+      }
+
+      saveCart();
+      updateCartUI();
+      renderProducts();
+      showToast(`Agregado: ${product.name}`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cart.findIndex(item => item.id === productId);
+      if (idx === -1) return;
+
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+
+      saveCart();
+      updateCartUI();
+      renderProducts();
+      if (!document.getElementById('cartModal').classList.contains('hidden')) {
+        renderCartModalItems();
+      }
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      saveCart();
+      updateCartUI();
+      renderProducts();
+      renderCartModalItems();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      updateCartUI();
+      renderProducts();
+      renderCartModalItems();
+      closeCartModal();
+      showToast('Carrito vaciado');
+    }
+
+    function getCartTotals() {
+      const qty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      return { qty, total };
+    }
+
+    function updateCartUI() {
+      const { qty, total } = getCartTotals();
+
+      // Badge en header
+      const headerBadge = document.getElementById('headerCartBadge');
+      if (qty > 0) {
+        headerBadge.textContent = qty;
+        headerBadge.classList.remove('hidden');
+      } else {
+        headerBadge.classList.add('hidden');
+      }
+
+      // Barra flotante inferior
+      const floatingBar = document.getElementById('floatingCartBar');
+      document.getElementById('floatingCartQty').textContent = qty;
+      document.getElementById('floatingCartTotal').textContent = `$${total.toFixed(2)}`;
+      if (qty > 0) {
+        floatingBar.classList.remove('hidden');
+      } else {
+        floatingBar.classList.add('hidden');
+      }
+
+      // Total en modal
+      document.getElementById('cartModalTotal').textContent = `$${total.toFixed(2)}`;
+    }
+
+    function renderCartModalItems() {
+      const container = document.getElementById('cartItemsContainer');
+      const form = document.getElementById('checkoutForm');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center">
+            <i class="ph ph-shopping-bag text-4xl text-brand-muted mb-2"></i>
+            <p class="text-sm font-bold text-brand-text">Tu carrito está vacío</p>
+            <p class="text-xs text-brand-muted mt-1">Agrega tus productos favoritos del menú.</p>
+          </div>
+        `;
+        form.classList.add('hidden');
+        return;
+      }
+
+      form.classList.remove('hidden');
+      container.innerHTML = cart.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-brand-bg rounded-2xl p-3 border border-white/5">
+          <div class="min-w-0 flex-1">
+            <h4 class="text-xs font-bold text-brand-text truncate">${item.name}</h4>
+            <p class="text-xs font-semibold text-brand-red mt-0.5">$${(item.price * item.qty).toFixed(2)} <span class="text-brand-muted font-normal">($${item.price.toFixed(2)} c/u)</span></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="updateCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-brand-card text-brand-text flex items-center justify-center hover:bg-brand-red transition">
+              <i class="ph ph-minus text-xs"></i>
+            </button>
+            <span class="text-xs font-extrabold min-w-[16px] text-center">${item.qty}</span>
+            <button onclick="updateCartQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-brand-red text-white flex items-center justify-center hover:bg-brand-redDark transition">
+              <i class="ph ph-plus text-xs"></i>
+            </button>
+            <button onclick="removeFromCart(${item.id})" class="ml-1 text-brand-muted hover:text-brand-red p-1">
+              <i class="ph ph-trash text-base"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      const dBtn = document.getElementById('modeDeliveryBtn');
+      const pBtn = document.getElementById('modePickupBtn');
+
+      if (mode === 'Delivery') {
+        dBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-brand-red bg-brand-red/15 text-brand-text transition flex items-center justify-center gap-1.5';
+        pBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-white/10 bg-brand-bg text-brand-muted transition flex items-center justify-center gap-1.5';
+      } else {
+        pBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-brand-red bg-brand-red/15 text-brand-text transition flex items-center justify-center gap-1.5';
+        dBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-white/10 bg-brand-bg text-brand-muted transition flex items-center justify-center gap-1.5';
+      }
+    }
+
+    function sendOrderViaWhatsApp() {
+      if (cart.length === 0) {
+        showToast('Agrega al menos un producto');
+        return;
+      }
+
+      const name = document.getElementById('customerName').value.trim();
+      const address = document.getElementById('customerAddress').value.trim();
+      const note = document.getElementById('customerNote').value.trim();
+
+      if (!name) {
+        document.getElementById('customerName').focus();
+        showToast('Por favor escribe tu nombre');
+        return;
+      }
+
+      const { total } = getCartTotals();
+      const lines = [
+        `🍔 *NUEVO PEDIDO - TRIPLE A*`,
+        `------------------------`,
+        ...cart.map(item => `• ${item.qty}x ${item.name} ($${(item.price * item.qty).toFixed(2)})`),
+        `------------------------`,
+        `*Total: $${total.toFixed(2)}*`,
+        ``,
+        `👤 *Cliente:* ${name}`,
+        `🛵 *Modalidad:* ${orderMode}`
+      ];
+
+      if (address) lines.push(`📍 *Dirección:* ${address}`);
+      if (note) lines.push(`📝 *Nota:* ${note}`);
+
+      const message = encodeURIComponent(lines.join('\n'));
+      const cleanPhone = whatsappNumber.replace(/\D/g, '') || DEFAULT_WHATSAPP;
+      const url = `https://wa.me/${cleanPhone}?text=${message}`;
+
+      window.open(url, '_blank');
+    }
+
+    // ---------------------------------------------------------
+    // 5. PANEL DE ADMINISTRACIÓN LOCAL
+    // ---------------------------------------------------------
+    function openAdminModal() {
+      document.getElementById('adminWhatsappInput').value = whatsappNumber;
+      applyLogo(currentLogo);
+      renderAdminProductList();
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    function saveWhatsAppNumber() {
+      const val = document.getElementById('adminWhatsappInput').value.replace(/\D/g, '');
+      if (val.length < 10) {
+        showToast('Ingresa un número válido con código de país');
+        return;
+      }
+      whatsappNumber = val;
+      localStorage.setItem(STORAGE_KEYS.WHATSAPP, whatsappNumber);
+      showToast('WhatsApp actualizado correctamente');
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('newProdName').value.trim();
+      const description = document.getElementById('newProdDesc').value.trim();
+      const category = document.getElementById('newProdCategory').value;
+      const price = parseFloat(document.getElementById('newProdPrice').value);
+      const image = document.getElementById('newProdImage').value.trim();
+
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Completa el nombre y un precio válido');
+        return;
+      }
+
+      const newProduct = {
+        id: Date.now(),
+        name,
+        description: description || 'Deliciosa especialidad de TRIPLE A.',
+        category,
+        price,
+        emoji: '🍔',
+        badge: 'Nuevo',
+        image
+      };
+
+      products.unshift(newProduct);
+      saveProducts();
+
+      // Limpiar inputs
+      document.getElementById('newProdName').value = '';
+      document.getElementById('newProdDesc').value = '';
+      document.getElementById('newProdPrice').value = '';
+      document.getElementById('newProdImage').value = '';
+
+      renderProducts();
+      renderAdminProductList();
+      showToast('Producto agregado al menú');
+    }
+
+    function deleteProduct(productId) {
+      products = products.filter(p => p.id !== productId);
+      cart = cart.filter(item => item.id !== productId);
+      saveProducts();
+      saveCart();
+      renderProducts();
+      renderAdminProductList();
+      updateCartUI();
+      showToast('Producto eliminado');
+    }
+
+    function restoreDefaultCatalog() {
+      products = [...DEFAULT_PRODUCTS];
+      saveProducts();
+      renderProducts();
+      renderAdminProductList();
+      showToast('Catálogo inicial restaurado');
+    }
+
+    function renderAdminProductList() {
+      const container = document.getElementById('adminProductList');
+      container.innerHTML = products.map(p => `
+        <div class="flex items-center justify-between bg-brand-bg rounded-xl px-3 py-2.5 border border-white/5">
+          <div class="min-w-0 pr-2">
+            <p class="text-xs font-bold text-brand-text truncate">${p.name}</p>
+            <p class="text-[11px] text-brand-muted">${p.category} • <span class="text-brand-red font-bold">$${Number(p.price).toFixed(2)}</span></p>
+          </div>
+          <button
+            onclick="deleteProduct(${p.id})"
+            title="Eliminar producto"
+            class="w-7 h-7 rounded-lg bg-brand-card text-brand-muted hover:text-brand-red flex items-center justify-center shrink-0"
+          >
+            <i class="ph ph-trash text-sm"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 6. UTILIDADES (BÚSQUEDA, MODALES, TOAST)
+    // ---------------------------------------------------------
+    function openCartModal() {
+      renderCartModalItems();
+      setOrderMode(orderMode);
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
+
+    function closeCartModal() {
+      document.getElementById('cartModal').classList.add('hidden');
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderProducts();
+      input.focus();
+    }
+
+    function resetFilters() {
+      activeCategory = 'Todos';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('sectionTitle').textContent = 'Nuestro Menú';
+      renderCategories();
+      renderProducts();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // Event Listener de búsqueda en tiempo real
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderProducts();
+    });
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyLogo(currentLogo);
+      renderCategories();
+      renderProducts();
+      updateCartUI();
+      setOrderMode('Delivery');
+    });
+  </script>
+</body>
+</html>
